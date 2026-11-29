@@ -11,11 +11,13 @@ lit/
 presentations/
 submission/
 Supplementary/
+logs/
 AGENTS.md
 RESUBMISSION_READY.txt
 *.eml
 
-# --- Manuscript and LaTeX build artifacts ---
+# --- Manuscript (of record is a Word doc; local-only) and LaTeX build artifacts ---
+LIZARDO edited GFM*.docx
 manuscript*.tex
 manuscript*.pdf
 *.aux

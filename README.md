@@ -2,7 +2,7 @@
 
 Omar Lizardo (UCLA). Forthcoming in *Social Psychology Quarterly*.
 
-This repository contains the data-analysis pipeline that generates the numerical results, tables, and figures reported in the paper.
+This repository contains the data-analysis pipeline that generates the numerical results, tables, and figures reported in the paper. The analysis is reproducible in R only; no LaTeX is needed.
 
 ## Contents
 
@@ -11,9 +11,9 @@ scripts/
   00_utils.R                          Shared helpers: GSS loading and cleaning, table formatting
   generate_tables.R                   Tables 2-4 (regression tables) + numerical audit of text claims
   generate_descriptives.R             Table 1 (descriptive statistics)
-  generate_figures.R                  Figures 1-4, plus Figure 5 (membership forest plot with 90/95% CIs)
+  generate_figures.R                  Figures 1-4 (Figure 4 is the membership forest plot with 90/95% CIs)
   supplementary_analysis_footnote2.R  Footnote 2 robustness check (1996 models with political ideology)
-Tabs/                                 Generated LaTeX tables (booktabs + threeparttable)
+Tabs/                                 Generated table sources (booktabs + threeparttable)
 Plots/                                Generated figures (PDF)
 renv.lock, renv/                      R environment specification
 ```
