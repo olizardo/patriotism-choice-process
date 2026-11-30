@@ -55,7 +55,9 @@ Each script sources `scripts/00_utils.R` and runs its own GSS fetch. The `Supple
 - `Plots/fig-membership-forest-ci.pdf`: Figure 4, membership-type effects on pride with 90% and 95% intervals (swapped in for `fig-membership-forest.pdf` after acceptance, 2026-11-05; the earlier 95%-only version was removed 2026-11-12)
 - `Supplementary/`: footnote 2 models with political ideology (1996 only)
 
-`generate_tables.R` prints a numerical audit that compares the statistics in the manuscript text (scale alphas, descriptive statistics, interaction and period-specific p-values, robust-to-classical SE ratios, membership-count tests) against freshly estimated models. Each line shows the pipeline value next to the value printed in the text.
+`generate_tables.R` prints a numerical audit that compares every statistic quoted in the manuscript text against freshly estimated models: scale alphas, descriptive statistics, interaction and period-specific p-values, robust-to-classical SE ratios (including the full 2004 model), the item-level odds ratios behind Figure 1, the membership coefficients quoted from Figure 4 (with and without the education adjustment), and the education–membership correlation in footnote 4. Each line shows the pipeline value next to the value printed in the text.
+
+`generate_figures.R` also prints the odds ratios and membership coefficients it plots, so every number a figure carries is visible in the run log.
 
 ## Caveats
 

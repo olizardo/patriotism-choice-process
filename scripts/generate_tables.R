@@ -178,22 +178,6 @@ cat(sprintf("  Pride Educ, 1996: b = %.4f, p = %.4f (text: b = -.066, p = .030)\
 cat(sprintf("  Pride Educ, 2004: b = %.4f, p = %.4f (text: b = .040, p = .213)\n",
             coef(m_pride_04)["educ"], summary(m_pride_04)$coefficients["educ", "Pr(>|t|)"]))
 
-# Robust/classical SE ratio across the focal models (text: about 11-17%)
-focal <- list(
-  `Pride interaction` = m_pride_int,
-  `Nationalism interaction` = m_nat_int,
-  `1996 educ` = m_pride_96
-)
-term_for <- c("Pride interaction" = "educ:year_f2004",
-              "Nationalism interaction" = "educ:year_f2004",
-              "1996 educ" = "educ")
-for (nm in names(focal)) {
-  t <- term_for[[nm]]
-  cat(sprintf("  SE ratio (HC1/classical), %s: %.3f\n", nm,
-              sqrt(diag(vcovHC(focal[[nm]], type = "HC1")))[t] /
-                sqrt(diag(vcov(focal[[nm]])))[t]))
-}
-
 m_cnt <- lm(uspridescal ~ educ + cohort + sex_f + race_f + south + memnum,
             data = gss_clean, subset = year == 2004, weights = wtssall)
 m_full <- lm(uspridescal ~ educ + cohort + sex_f + race_f + south + memnum + nationalistscal,
@@ -208,6 +192,91 @@ cat(sprintf("  Count model memnum: b = %.4f, p = %.4f (text: b = .115, p = .011)
 cat(sprintf("  Full model memnum: b = %.4f, p = %.4f, HC1 p = %.4f (text: robust p = .027)\n\n",
             coef(m_full)["memnum"], summary(m_full)$coefficients["memnum", "Pr(>|t|)"],
             hc1_p(m_full, "memnum")))
+
+# Robust/classical SE ratio for the three focal models named in the text
+# (text: "approximately 11-17%"), plus the 1996-only education coefficient
+focal <- list(
+  `Pride interaction (Table 3)` = m_pride_int,
+  `Nationalism interaction (Table 2)` = m_nat_int,
+  `Full-2004 memnum (Table 4)` = m_full,
+  `1996 educ (Table 3, col. 1)` = m_pride_96
+)
+term_for <- c("Pride interaction (Table 3)" = "educ:year_f2004",
+              "Nationalism interaction (Table 2)" = "educ:year_f2004",
+              "Full-2004 memnum (Table 4)" = "memnum",
+              "1996 educ (Table 3, col. 1)" = "educ")
+se_ratio <- vapply(names(focal), function(nm) {
+  t <- term_for[[nm]]
+  sqrt(diag(vcovHC(focal[[nm]], type = "HC1")))[t] / sqrt(diag(vcov(focal[[nm]])))[t]
+}, numeric(1))
+for (nm in names(se_ratio)) {
+  cat(sprintf("  SE ratio (HC1/classical), %s: %.3f\n", nm, se_ratio[[nm]]))
+}
+cat(sprintf("  Range across the three focal models: %.0f%% to %.0f%% larger (text: 11%% to 17%%)\n\n",
+            100 * (min(se_ratio[1:3]) - 1), 100 * (max(se_ratio[1:3]) - 1)))
+
+# ============================================================================
+# FIGURE 1: item-level odds ratios (Results text quotes Armed Forces = 3.78)
+# ============================================================================
+cat("FIGURE 1 (item-level odds ratios, 2004 vs 1996; text: Armed Forces = 3.78):\n")
+fig1_items <- c(prouddem = "Democracy", proudpol = "Political influence",
+                proudeco = "Economic achievements", proudsss = "Social security",
+                proudsci = "Science & tech", proudspt = "Sports",
+                proudart = "Arts & literature", proudmil = "Armed forces",
+                proudhis = "History", proudgrp = "Fair treatment")
+fig1_or <- vapply(names(fig1_items), function(it) {
+  m <- glm(as.formula(paste0(it, "bin ~ year_f + cohort + sex_f + race_f + south")),
+           data = gss_clean, family = binomial, weights = wtssall)
+  exp(coef(m)["year_f2004"])
+}, numeric(1))
+for (nm in names(fig1_or)) {
+  cat(sprintf("  %-22s OR = %.3f\n", fig1_items[[nm]], fig1_or[[nm]]))
+}
+cat(sprintf("  All ORs > 1: %s; largest = %s\n\n",
+            all(fig1_or > 1), fig1_items[[names(which.max(fig1_or))]]))
+
+# ============================================================================
+# FIGURE 4: membership coefficients quoted in the Results text
+# ============================================================================
+cat("FIGURE 4 (membership coefficients, 2004, weighted OLS; b quoted in text):\n")
+fig4_groups <- c(memnatbin = "Nationality", memgreekbin = "School fraternity",
+                 memvetbin = "Veterans", memfratbin = "Fraternal",
+                 memchurhbin = "Church", memsportbin = "Sports",
+                 memprofbin = "Professional", memunionbin = "Labor union",
+                 mempolitbin = "Political", memhobbybin = "Hobby",
+                 memlitbin = "Literary/art", memyouthbin = "Youth",
+                 memschlbin = "School", memservbin = "Service", memfarmbin = "Farm")
+fig4_est <- vapply(names(fig4_groups), function(v) {
+  m <- lm(as.formula(paste0("uspridescal ~ ", v, " + cohort + sex_f + race_f + south")),
+          data = gss_clean, subset = year == 2004, weights = wtssall)
+  coef(m)[v]
+}, numeric(1))
+for (v in names(fig4_est)) {
+  cat(sprintf("  %-18s b = %6.3f\n", fig4_groups[[v]], fig4_est[[v]]))
+}
+
+# The text also claims that "adjusting for education leaves this divide intact";
+# verify by adding education to each membership model.
+fig4_est_educ <- vapply(names(fig4_groups), function(v) {
+  m <- lm(as.formula(paste0("uspridescal ~ ", v, " + educ + cohort + sex_f + race_f + south")),
+          data = gss_clean, subset = year == 2004, weights = wtssall)
+  coef(m)[v]
+}, numeric(1))
+cat(sprintf("  Education-adjusted: max |change| = %.3f (%s); sign pattern preserved: %s\n\n",
+            max(abs(fig4_est_educ - fig4_est)),
+            fig4_groups[[names(which.max(abs(fig4_est_educ - fig4_est)))]],
+            all(sign(fig4_est_educ) == sign(fig4_est))))
+
+# ============================================================================
+# FOOTNOTE 4: education-membership correlation (text: r = .33, N = 1212,
+# weighted r = .32)
+# ============================================================================
+d_fn4 <- gss_clean %>% filter(year == 2004, !is.na(educ), !is.na(memnum))
+r_fn4 <- cor(d_fn4$educ, d_fn4$memnum)
+rw_fn4 <- cov.wt(cbind(d_fn4$educ, d_fn4$memnum), wt = d_fn4$wtssall, cor = TRUE)$cor[1, 2]
+cat("FOOTNOTE 4 (education x total memberships, 2004):\n")
+cat(sprintf("  r = %.3f, N = %d, weighted r = %.3f (text: r = .33, N = 1212, weighted r = .32)\n\n",
+            r_fn4, nrow(d_fn4), rw_fn4))
 
 cat("\n" %+% strrep("=", 70) %+% "\n")
 cat("END OF NUMERICAL AUDIT\n")

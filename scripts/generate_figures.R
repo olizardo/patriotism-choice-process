@@ -77,6 +77,14 @@ for (item in names(pride_items)) {
 logistic_results <- logistic_results %>%
   mutate(label = fct_reorder(label, odds_ratio))
 
+cat("  Item-level odds ratios (2004 vs 1996):\n")
+for (i in order(logistic_results$odds_ratio, decreasing = TRUE)) {
+  cat(sprintf("    %-20s %.3f [%.3f, %.3f]\n",
+              as.character(logistic_results$label[i]),
+              logistic_results$odds_ratio[i],
+              logistic_results$ci_lower[i], logistic_results$ci_upper[i]))
+}
+
 # Plot odds ratios with confidence intervals
 fig_logistic <- ggplot(logistic_results, aes(x = odds_ratio, y = label)) +
   geom_vline(xintercept = 1, linetype = "dashed", color = "#E31C23", linewidth = 1) +
@@ -250,6 +258,15 @@ membership_results_ci <- membership_results_ci %>%
     col_point = ifelse(sig95, "#12354F", ifelse(sig90, "#1B5E8A", "#6B6B6B")),
     label = fct_reorder(label, coefficient)
   )
+
+cat("  Membership coefficients (2004, weighted OLS, 90%/95% CIs):\n")
+for (i in order(membership_results_ci$coefficient, decreasing = TRUE)) {
+  cat(sprintf("    %-20s b = %6.3f  90%% [%6.3f, %6.3f]  95%% [%6.3f, %6.3f]\n",
+              as.character(membership_results_ci$label[i]),
+              membership_results_ci$coefficient[i],
+              membership_results_ci$lo90[i], membership_results_ci$hi90[i],
+              membership_results_ci$lo95[i], membership_results_ci$hi95[i]))
+}
 
 fig_forest_ci <- ggplot(membership_results_ci, aes(x = coefficient, y = label)) +
   geom_vline(xintercept = 0, linetype = "dashed", color = "#E31C23", linewidth = 1) +
