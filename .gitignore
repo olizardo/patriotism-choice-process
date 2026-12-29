@@ -12,6 +12,9 @@ presentations/
 submission/
 Supplementary/
 logs/
+audits/
+pangram_audit*.json
+*audit*.json
 AGENTS.md
 RESUBMISSION_READY.txt
 *.eml
