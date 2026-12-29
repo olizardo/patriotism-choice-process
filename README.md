@@ -1,6 +1,6 @@
 # Replication Package: *Patriotism as a Choice Process: National Pride After 9/11*
 
-Omar Lizardo (UCLA). Forthcoming in *Social Psychology Quarterly*.
+Omar Lizardo (UCLA). Forthcoming in *Social Psychology Quarterly* (SPQ-26-0082; accepted 2026-11-03; DOI assigned at production: 10.1177/01902725261516039).
 
 This repository contains the data-analysis pipeline that generates the numerical results, tables, and figures reported in the paper. The analysis is reproducible in R only; no LaTeX is needed.
 
@@ -66,7 +66,7 @@ Each script sources `scripts/00_utils.R` and runs its own GSS fetch. The `Supple
 
 ## Citation
 
-Lizardo, Omar. Forthcoming. "Patriotism as a Choice Process: National Pride After 9/11." *Social Psychology Quarterly*.
+Lizardo, Omar. 2026. "Patriotism as a Choice Process: National Pride After 9/11." *Social Psychology Quarterly*. doi:10.1177/01902725261516039.
 
 Data: Smith, T. W., et al. General Social Survey, 1996 and 2004. NORC at the University of Chicago. Accessed via the `gssr` R package.
 
